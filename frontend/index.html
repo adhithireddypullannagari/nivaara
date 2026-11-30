@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nivaara: understand your government letter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Mukta:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6F4;--paper:#fff;--ink:#18222D;--muted:#5B6773;--blue:#2A4B9B;--red:#C8341F;--amber:#B26A00;--mark:#FFE36E;--line:#D5DDD8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 Mukta,"Noto Sans Telugu",system-ui,sans-serif}
+header{max-width:1080px;margin:0 auto;padding:28px 20px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+h1{font:800 44px/1 "Bricolage Grotesque",Mukta,sans-serif;margin:0;letter-spacing:-.02em;color:var(--blue)}
+header p{margin:4px 0 0;color:var(--muted)}
+h2,h3{font-family:"Bricolage Grotesque",Mukta,sans-serif;margin:0}
+h2{font-size:26px;line-height:1.15}h3{font-size:18px;margin:26px 0 8px}
+.langs{display:flex;gap:6px}
+button{font:600 17px Mukta,"Noto Sans Telugu",sans-serif;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.langs button[aria-pressed=true]{background:var(--ink);color:#fff}
+main{max-width:560px;margin:16px auto 60px;padding:0 20px}
+main.has-out{max-width:1080px;display:grid;grid-template-columns:330px 1fr;gap:28px;align-items:start}
+@media(max-width:860px){main.has-out{grid-template-columns:1fr}}
+.drop{display:block;border:2.5px dashed var(--blue);border-radius:16px;background:var(--paper);padding:26px 18px;text-align:center;cursor:pointer;transition:transform .15s,background .15s}
+.drop:hover,.drop.over{background:#EAF0FF;transform:rotate(-.6deg)}
+.drop b{display:block;font:600 20px "Bricolage Grotesque",Mukta,sans-serif}.drop span{color:var(--muted)}
+#thumbs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+#thumbs img{height:90px;border-radius:6px;border:1px solid var(--line);box-shadow:2px 3px 0 var(--line)}
+.go{width:100%;margin-top:14px;padding:14px;background:var(--blue);border-color:var(--blue);color:#fff;font-size:20px}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.err,.warn{color:var(--red);margin:10px 0 0}
+#out{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:24px;box-shadow:6px 6px 0 var(--line)}
+.top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted);margin:2px 0 0}
+.stamp{border:4px double;border-radius:12px;padding:6px 16px;font:800 22px "Bricolage Grotesque",Mukta,sans-serif;transform:rotate(-5deg);animation:thud .45s cubic-bezier(.2,1.4,.4,1) both}
+.stamp.late{color:var(--red)}.stamp.soon{color:var(--amber)}.stamp.ok{color:var(--blue)}.stamp.none{color:var(--muted)}
+@keyframes thud{from{transform:scale(2.4) rotate(-14deg);opacity:0}to{transform:rotate(-5deg);opacity:1}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0}
+.fact{border-left:4px solid var(--blue);padding:2px 0 2px 12px}
+.fact span{display:block;color:var(--muted);font-size:15px}.fact b{font-size:22px;line-height:1.3}
+.mk{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 3px}
+.say{display:flex;gap:14px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:14px 16px}
+.say p{margin:0;flex:1;min-height:3em}
+.steps,#docs{list-style:none;margin:0;padding:0}
+.steps li,#docs li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.steps label{display:flex;gap:10px;cursor:pointer}.steps input{width:22px;height:22px;margin-top:5px;accent-color:var(--blue)}
+.steps input:checked+span{text-decoration:line-through;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=text],textarea,select{font:inherit;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+#q{flex:1;min-width:140px}textarea{width:100%;min-height:90px;margin:0 0 10px}
+.ans{margin:12px 0 0;font-size:20px;min-height:1.5em}
+.mic{width:54px;height:54px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:none}
+.mic i{width:4px;height:14px;border-radius:2px;background:currentColor;display:block}
+.mic i:nth-child(2){height:22px}.mic i:nth-child(3){height:10px}
+.mic.on{background:var(--red);border-color:var(--red);color:#fff}
+.mic.on i{animation:bar .6s ease-in-out infinite alternate}
+.mic.on i:nth-child(2){animation-delay:.15s}.mic.on i:nth-child(3){animation-delay:.3s}.mic.on i:nth-child(4){animation-delay:.1s}
+@keyframes bar{from{transform:scaleY(.4)}to{transform:scaleY(1.5)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body{background:radial-gradient(circle at 8% 6%,#FFE7B0 0,transparent 30%),radial-gradient(circle at 95% 14%,#CFE0FF 0,transparent 32%),radial-gradient(circle,#dfe6e1 1px,transparent 1.4px) 0 0/22px 22px,var(--bg)}
+button{box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+button:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active:not(:disabled){transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.langs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);box-shadow:3px 3px 0 var(--ink)}
+.hero{max-width:1080px;margin:10px auto 0;padding:10px 20px 0;display:grid;grid-template-columns:1.1fr 1fr;gap:36px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.hero h2{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em}
+.hero h2 u{text-decoration:none;background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.hero p{font-size:20px;color:var(--muted);max-width:30em}
+.steps3{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.steps3 span{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:4px 14px 4px 6px;font-weight:600;display:flex;align-items:center;gap:8px}
+.steps3 b{background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:15px}
+.demo{position:relative;height:330px}
+.paper{position:absolute;left:8%;top:10px;width:72%;background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:20px 20px 24px;transform:rotate(-4deg);box-shadow:6px 6px 0 var(--line);animation:bob 5s ease-in-out infinite}
+.paper::before{content:"";position:absolute;inset:0;background:var(--paper);border:2px solid var(--ink);border-radius:6px;transform:rotate(6deg);z-index:-1}
+.paper b{font:800 20px "Bricolage Grotesque",sans-serif;color:var(--red);display:block;margin-bottom:10px}
+.paper p{margin:10px 0;font:400 15px/1.7 Mukta,sans-serif;color:#46515c}
+.paper mark{background:var(--mark);padding:0 3px;animation:pulse 2.4s ease-in-out infinite}
+.ln{display:block;height:8px;border-radius:4px;background:#E3E8E5;margin:9px 0}.w9{width:90%}.w8{width:80%}.w7{width:70%}.w5{width:50%}
+.bubble{position:absolute;right:0;bottom:6px;width:78%;background:var(--blue);color:#fff;border-radius:20px 20px 4px 20px;padding:14px 18px;font:600 19px/1.5 Mukta,"Noto Sans Telugu",sans-serif;display:flex;gap:12px;align-items:center;box-shadow:5px 5px 0 var(--ink);min-height:84px}
+.bubble .mic{width:38px;height:38px;flex:none;border-color:#fff;background:#fff;color:var(--blue);box-shadow:none}
+@keyframes bob{50%{transform:rotate(-2deg) translateY(-8px)}}
+@keyframes pulse{50%{background:#FFC93C}}
+.drop{padding:34px 18px;box-shadow:5px 5px 0 var(--blue)}
+.drop .cam{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--blue);display:grid;place-items:center;position:relative}
+.drop .cam::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--blue);animation:ring 2s ease-out infinite}
+@keyframes ring{from{transform:scale(.85);opacity:.9}to{transform:scale(1.35);opacity:0}}
+.hero[hidden]{display:none}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;max-width:90vw;z-index:9;box-shadow:4px 4px 0 var(--blue)}#toast[hidden]{display:none}</style></head><body>
+<header><div><h1>Nivaara</h1><p>Show us the letter. Ask about it in your own language.</p></div>
+<div class="langs" role="group" aria-label="Language"><button data-l="te">తెలుగు</button><button data-l="hi">हिन्दी</button><button data-l="en">English</button></div></header>
+<section class="hero" id="hero"><div><h2>Got a letter you can’t read? <u>Show it. Then just ask.</u></h2>
+<p>Nivaara explains government notices in Telugu, Hindi or English, tells you what to pay and by when, and helps you reply.</p>
+<div class="steps3"><span><b>1</b>Photo the letter</span><span><b>2</b>Ask by voice</span><span><b>3</b>Know what to do</span></div></div>
+<div class="demo" aria-hidden="true"><div class="paper"><b>FINAL NOTICE</b><i class="ln w9"></i><p>Non-payment of bill, <mark>penalty</mark> levied. Risk of <mark>disconnection</mark> after the stipulated date.</p><i class="ln w8"></i><i class="ln w5"></i></div>
+<div class="bubble"><button class="mic on" tabindex="-1"><i></i><i></i><i></i><i></i></button><span id="bub"></span></div></div></section>
+<main>
+<section>
+<label class="drop" id="drop"><input type="file" id="file" accept="image/*,application/pdf" multiple hidden><div class="cam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+<b>Add a photo or PDF of your letter</b><span>Tap here, or drop it in</span><div id="thumbs"></div></label>
+<button class="go" id="go" disabled>Read my letter</button><p class="err" id="err" role="alert"></p>
+</section>
+<section id="out" hidden>
+<div class="top"><div class="stamp" id="stamp"></div><div><h2 id="ntype"></h2><p class="muted" id="dept"></p></div></div>
+<div class="facts" id="facts"></div>
+<div class="say"><p id="expl"></p><button id="listen">Listen</button></div>
+<h3>What to do</h3><ul class="steps" id="steps"></ul>
+<div id="docsWrap"><h3>Keep these ready</h3><ul id="docs"></ul></div>
+<p class="warn" id="unclear"></p>
+<h3>Ask anything about this letter</h3>
+<div class="row"><button class="mic" id="mic" aria-label="Speak your question"><i></i><i></i><i></i><i></i></button>
+<input type="text" id="q" placeholder="Speak, or type here"><button id="askBtn">Ask</button></div>
+<p class="ans" id="ans" aria-live="polite"></p>
+<h3>Write a reply</h3>
+<textarea id="detail" placeholder="Tell us what you want to say. For example: I paid on 20 November, please check."></textarea>
+<div class="row"><button class="mic" id="mic2" aria-label="Speak what you want to say"><i></i><i></i><i></i><i></i></button>
+<select id="rl" aria-label="Reply language"><option value="en">Reply in English</option><option value="same">Reply in my language</option></select>
+<button id="mk">Write my reply</button></div>
+<textarea id="draft" hidden style="margin-top:12px;min-height:220px"></textarea><button id="dl" hidden>Download reply</button>
+</section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+const $=s=>document.querySelector(s),SR={en:'en-IN',hi:'hi-IN',te:'te-IN'};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lang=localStorage.getItem('nv_lang')||'te',files=[],notice=null;
+function setLang(l){lang=l;localStorage.setItem('nv_lang',l);document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));if(notice&&files.length)analyze()}
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));setLang(lang);
+function type(el,t){clearInterval(el._t);el.textContent='';const g=[...new Intl.Segmenter().segment(t||'')].map(s=>s.segment);let i=0;el._t=setInterval(()=>{el.textContent+=g[i++]||'';if(i>=g.length)clearInterval(el._t)},16)}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,7000)}
+if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
+function speak(t){if(!('speechSynthesis' in window)){toast('This browser cannot read aloud. Try Microsoft Edge.');return}speechSynthesis.cancel();
+const vs=speechSynthesis.getVoices(),want=SR[lang].toLowerCase(),v=vs.find(x=>x.lang.replace('_','-').toLowerCase()===want)||vs.find(x=>x.lang.toLowerCase().startsWith(lang));
+if(!v&&lang!=='en'){toast('No '+(lang==='te'?'Telugu':'Hindi')+' voice found in this browser. Open this page in Microsoft Edge, which has it built in.');return}
+const u=new SpeechSynthesisUtterance(t);u.lang=SR[lang];if(v)u.voice=v;speechSynthesis.speak(u)}
+let rec=null,recBtn=null;
+function stopRec(){if(rec){const r=rec;rec=null;try{r.abort()}catch(x){}}if(recBtn){recBtn.classList.remove('on');recBtn=null}}
+function hear(btn,cb){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast('Voice input works in Chrome or Edge. You can type instead.');return}
+if(rec){const same=recBtn===btn;stopRec();if(same)return}
+const r=new R();rec=r;recBtn=btn;r.lang=SR[lang];r.interimResults=false;r.maxAlternatives=1;
+const clear=()=>{if(rec===r){rec=null;recBtn=null}btn.classList.remove('on')};
+r.onstart=()=>{btn.classList.add('on');toast('Listening… speak now. Tap the mic again to stop.')};
+r.onresult=e=>{$('#toast').hidden=true;cb(e.results[0][0].transcript)};
+r.onend=clear;
+r.onerror=e=>{clear();if(e.error==='aborted')return;const M={'not-allowed':'Microphone is blocked. Click the lock icon next to the address bar and allow Microphone.','service-not-allowed':'Microphone is blocked. Click the lock icon next to the address bar and allow Microphone.','no-speech':'I did not hear anything. Tap the mic and speak after it turns red.','audio-capture':'No microphone found. Plug one in and try again.','network':'Voice input needs an internet connection and works in Chrome or Edge.','language-not-supported':'This browser cannot listen in that language. Type instead.'};toast(M[e.error]||'Voice input failed ('+e.error+'). You can type instead.')};
+try{r.start()}catch(x){clear();toast('Voice input could not start. Reload the page and try again.')}}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.detail||'Request failed');return j}
+function pick(fl){files=[...fl];$('#thumbs').innerHTML=files.map(f=>f.type.startsWith('image/')?`<img src="${URL.createObjectURL(f)}" alt="">`:`<span>${esc(f.name)}</span>`).join('');$('#go').disabled=!files.length}
+$('#file').onchange=e=>pick(e.target.files);
+const d=$('#drop');['dragover','dragenter'].forEach(e=>d.addEventListener(e,x=>{x.preventDefault();d.classList.add('over')}));
+['dragleave','drop'].forEach(e=>d.addEventListener(e,x=>{x.preventDefault();d.classList.remove('over');if(e==='drop')pick(x.dataTransfer.files)}));
+$('#go').onclick=analyze;
+async function analyze(){const b=$('#go');$('#err').textContent='';b.disabled=true;
+const m=['Reading the letter…','Finding the dates and amounts…','Putting it in simple words…'];let i=0;b.textContent=m[0];const t=setInterval(()=>b.textContent=m[++i%3],1800);
+try{const fd=new FormData();files.forEach(f=>fd.append('files',f));fd.append('lang',lang);
+const r=await fetch('/api/analyze',{method:'POST',body:fd}),j=await r.json();if(!r.ok)throw new Error(j.detail||'Something went wrong');notice=j;render(j)}
+catch(e){$('#err').textContent=e.message+'.'}
+finally{clearInterval(t);b.disabled=false;b.textContent='Read my letter'}}
+function render(n){$('#hero').hidden=true;$('main').classList.add('has-out');$('#out').hidden=false;
+$('#ntype').textContent=n.notice_type||'Notice';$('#dept').textContent=[n.department,n.reference_no].filter(Boolean).join(', ');
+let k=null;if(n.deadline_iso){const t=new Date();t.setHours(0,0,0,0);k=Math.round((new Date(n.deadline_iso+'T00:00:00')-t)/864e5)}
+const s=$('#stamp');s.className='stamp '+(k===null?'none':k<0?'late':k<=3?'soon':'ok');
+s.textContent=k===null?'No date found':k<0?`Overdue by ${-k} day${k===-1?'':'s'}`:k===0?'Due today':`${k} day${k===1?'':'s'} left`;
+s.style.animation='none';s.offsetWidth;s.style.animation='';
+const F=[['Amount to pay',n.amount],['Last date',n.deadline_text],['If you miss it',n.consequence]].filter(x=>x[1]);
+$('#facts').innerHTML=F.map(([a,v],i)=>`<div class="fact"><span>${a}</span><b class="${i<2?'mk':''}">${esc(v)}</b></div>`).join('');
+type($('#expl'),n.explanation);
+$('#steps').innerHTML=(n.next_steps||[]).map(x=>`<li><label><input type="checkbox"><span>${esc(x)}</span></label></li>`).join('');
+$('#docs').innerHTML=(n.documents_needed||[]).map(x=>`<li>${esc(x)}</li>`).join('');$('#docsWrap').hidden=!(n.documents_needed||[]).length;
+$('#unclear').textContent=(n.unclear||[]).length?'Hard to read: '+n.unclear.join(', '):'';
+$('#out').scrollIntoView({behavior:'smooth'})}
+$('#listen').onclick=()=>speak(notice.explanation);
+async function ask(q){if(!q.trim())return;const a=$('#ans');a.textContent='…';
+try{const j=await post('/api/ask',{question:q,lang,notice});type(a,j.answer);speak(j.answer)}catch(e){a.textContent=e.message}}
+$('#mic').onclick=()=>hear($('#mic'),t=>{$('#q').value=t;ask(t)});
+$('#askBtn').onclick=()=>ask($('#q').value);
+/* FIX: the old handler returned false for every key except Enter, which blocked typing. */
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ask(e.target.value)}});
+$('#mic2').onclick=()=>hear($('#mic2'),t=>$('#detail').value+=($('#detail').value?' ':'')+t);
+$('#mk').onclick=async()=>{const b=$('#mk');b.disabled=true;b.textContent='Writing…';
+try{const j=await post('/api/reply',{detail:$('#detail').value||'Please review my case.',lang:$('#rl').value==='en'?'en':lang,notice});
+const t=$('#draft');t.value=j.draft;t.hidden=false;$('#dl').hidden=false}catch(e){$('#err').textContent=e.message}
+b.disabled=false;b.textContent='Write my reply'};
+$('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#draft').value],{type:'text/plain'}));a.download='reply-draft.txt';a.click()};
+const PH={te:'₹2,850 చెల్లించండి. చివరి తేదీ 25 నవంబర్.',hi:'₹2,850 जमा करें। आख़िरी तारीख़ 25 नवंबर।',en:'Pay ₹2,850 by 25 November.'};let pi=0;
+function cycle(){const k=['te','hi','en'][pi++%3];$('#bub').lang=k;type($('#bub'),PH[k])}cycle();setInterval(cycle,4000);
+</script></body></html>
